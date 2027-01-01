@@ -123,11 +123,44 @@ render("staff",questions.staff,10);
 render("cases",questions.cases,20);
 render("evidence",questions.evidence,25);
 
-document.getElementById("exam").addEventListener("submit", e => {
- e.preventDefault();
- document.getElementById("status").textContent =
- "Die Übermittlung wird gerade eingerichtet. Deine Antworten wurden noch nicht gespeichert.";
+
+document.getElementById("exam").addEventListener("submit", async e => {
+  e.preventDefault();
+
+  const form = e.target;
+  const data = new FormData(form);
+
+  const answers = {};
+
+  for (const [key, value] of data.entries()) {
+    if (key.startsWith("answer_")) {
+      answers[key] = value.trim();
+    }
+  }
+
+  const submission = {
+    roblox_name: data.get("roblox").trim(),
+    discord_name: data.get("discord").trim(),
+    answers: answers
+  };
+
+  const status = document.getElementById("status");
+  status.textContent = "Wird übermittelt...";
+
+  const { error } = await supabaseClient
+    .from("exam_submissions")
+    .insert(submission);
+
+  if (error) {
+    status.textContent = "Fehler beim Übermitteln. Bitte Staff kontaktieren.";
+    console.error(error);
+    return;
+  }
+
+  status.textContent = "Prüfung erfolgreich eingereicht.";
+  form.reset();
 });
+
 </script>
 </body>
 </html>
