@@ -1,0 +1,132 @@
+
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Space RP | Moderatorprüfung</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#070b16;color:#fff;font-family:Arial,sans-serif}
+header{padding:25px 8%;border-bottom:1px solid #263957;background:#101a2d}
+.logo{color:#69aaff;font-weight:bold;letter-spacing:4px}
+main{max-width:850px;margin:40px auto;padding:20px}
+h1{font-size:30px}
+p{color:#aab8cc;line-height:1.6}
+.panel{background:#101a2d;border:1px solid #263957;border-radius:12px;padding:24px;margin:20px 0}
+label{display:block;margin:18px 0 8px;font-weight:bold}
+input,textarea{width:100%;padding:13px;background:#080f1e;color:white;border:1px solid #344763;border-radius:7px;font:inherit}
+textarea{min-height:100px;resize:vertical}
+.question{padding:18px 0;border-bottom:1px solid #263957}
+.question:last-child{border:0}
+.question p{color:white;font-weight:bold}
+button{background:#2879e8;color:white;border:0;border-radius:8px;padding:15px 24px;font-weight:bold;cursor:pointer}
+button:hover{background:#4590f5}
+.notice{color:#f5c66b;font-size:13px}
+</style>
+</head>
+<body>
+<header><div class="logo">SPACE RP · STAFF DEPARTMENT</div></header>
+<main>
+<h1>Moderatorprüfung</h1>
+<p>Beantworte alle Fragen ehrlich und ausführlich. Deine Antworten werden von der Staff-Leitung geprüft.</p>
+
+<form id="exam">
+<div class="panel">
+<h2>Teilnehmerdaten</h2>
+<label>Roblox Benutzername</label>
+<input name="roblox" required placeholder="Dein Roblox-Name">
+<label>Discord Benutzername</label>
+<input name="discord" required placeholder="Dein Discord-Name">
+</div>
+
+<div class="panel">
+<h2>Teil I · Allgemeine Spielregeln</h2>
+<div id="general"></div>
+</div>
+
+<div class="panel">
+<h2>Teil II · Staff-Regelwerk</h2>
+<div id="staff"></div>
+</div>
+
+<div class="panel">
+<h2>Teil III · Moderationssituationen</h2>
+<div id="cases"></div>
+</div>
+
+<div class="panel">
+<h2>Teil IV · Beweise und Sanktionen</h2>
+<div id="evidence"></div>
+</div>
+
+<div class="panel">
+<p class="notice">Bitte überprüfe deine Antworten vor dem Absenden. Die Prüfung wird manuell ausgewertet.</p>
+<label><input type="checkbox" required style="width:auto"> Ich bestätige, dass ich die Prüfung selbstständig ausgefüllt habe.</label>
+<button type="submit">Prüfung einreichen</button>
+<p id="status"></p>
+</div>
+</form>
+</main>
+
+<script>
+const questions = {
+general: [
+"Was versteht man unter Freekill / RDM?",
+"Wie solltest du bei einem erstmaligen Regelverstoß eines neuen Spielers vorgehen?",
+"Was ist Mass FRP und warum ist es problematisch?",
+"Was versteht man unter Combat Logging?",
+"Wie gehst du bei einer Beleidigung eines Spielers vor?",
+"Welche Konsequenz hat Doxxing laut Regelwerk?",
+"Wie wird Bug Abuse bestraft?",
+"Was ist Cop Bait und wie gehst du dagegen vor?",
+"Wie unterscheidest du ERP Typ A, B und C laut Regelwerk?",
+"Was ist bei einem Verdacht auf Exploiting zu beachten?"
+],
+staff: [
+"Warum ist die Vertraulichkeit im Staff-Team wichtig?",
+"Warum dürfen Tickets nicht einfach per DM bearbeitet werden?",
+"Was machst du, wenn ein Freund von dir gegen Regeln verstößt?",
+"Darfst du ein Ticket eines anderen Staff-Mitglieds ohne Absprache schließen?",
+"Was gilt laut Regelwerk für Discord- und Ingame-Banns?",
+"Warum sind Sanktionen ohne Beweise verboten?",
+"Wie gehst du mit vertraulichen Staff-Informationen um?",
+"Was zählt als Staff Abuse?",
+"Was ist bei persönlichen Daten von Spielern zu beachten?",
+"Wie solltest du dich gegenüber Spielern verhalten, auch wenn sie provozieren?"
+],
+cases: [
+"Ein Spieler meldet einen Freekill. Der beschuldigte Spieler ist dein guter Freund. Wie gehst du vor?",
+"Ein Spieler beleidigt dich während eines Tickets massiv. Wie reagierst du?",
+"Du beobachtest einen möglichen Exploiter, hast aber noch keine eindeutigen Beweise. Was tust du?",
+"Ein anderer Moderator verhängt deiner Meinung nach eine ungerechtfertigte Strafe. Wie gehst du vor?",
+"Ein Spieler behauptet, ein Moderator würde seine Rechte missbrauchen. Wie bearbeitest du den Fall?"
+],
+evidence: [
+"Welche Informationen sollte ein aussagekräftiger Beweis enthalten?",
+"Was tust du, wenn Aussage gegen Aussage steht?",
+"Warum solltest du vor einer Sanktion den bisherigen Verlauf prüfen?",
+"Wie dokumentierst du eine verhängte Sanktion?",
+"Was gehört in eine sachliche und vollständige Ticketbearbeitung?"
+]
+};
+
+function render(id, list, offset) {
+ document.getElementById(id).innerHTML = list.map((q,i) =>
+ `<div class="question"><p>${offset+i+1}. ${q}</p>
+ <textarea name="answer_${offset+i+1}" required placeholder="Deine Antwort..."></textarea></div>`
+ ).join("");
+}
+render("general",questions.general,0);
+render("staff",questions.staff,10);
+render("cases",questions.cases,20);
+render("evidence",questions.evidence,25);
+
+document.getElementById("exam").addEventListener("submit", e => {
+ e.preventDefault();
+ document.getElementById("status").textContent =
+ "Die Übermittlung wird gerade eingerichtet. Deine Antworten wurden noch nicht gespeichert.";
+});
+</script>
+</body>
+</html>
