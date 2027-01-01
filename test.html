@@ -131,7 +131,6 @@ document.getElementById("exam").addEventListener("submit", async e => {
 
   const form = e.target;
   const data = new FormData(form);
-
   const answers = {};
 
   for (const [key, value] of data.entries()) {
@@ -140,28 +139,38 @@ document.getElementById("exam").addEventListener("submit", async e => {
     }
   }
 
-  const submission = {
-    roblox_name: data.get("roblox").trim(),
-    discord_name: data.get("discord").trim(),
-    answers: answers
-  };
-
   const status = document.getElementById("status");
-  status.textContent = "Wird übermittelt...";
+  const button = form.querySelector('button[type="submit"]');
 
-  const { error } = await supabaseClient
-    .from("exam_submissions")
-    .insert(submission);
+  button.disabled = true;
+  status.textContent = "Prüfung wird übermittelt...";
 
-  if (error) {
-    status.textContent = "Fehler beim Übermitteln. Bitte Staff kontaktieren.";
+  try {
+    const { data: result, error } =
+      await supabaseClient.functions.invoke("einreichung", {
+        body: {
+          accessPassword: data.get("accessPassword"),
+          roblox_name: data.get("roblox"),
+          discord_name: data.get("discord"),
+          answers
+        }
+      });
+
+    if (error || !result?.success) {
+      throw new Error(result?.error || "Übermittlung fehlgeschlagen.");
+    }
+
+    status.textContent = "Prüfung erfolgreich eingereicht!";
+    form.reset();
+
+  } catch (error) {
+    status.textContent = "Fehler bei der Übermittlung. Bitte Staff kontaktieren.";
     console.error(error);
-    return;
+  } finally {
+    button.disabled = false;
   }
-
-  status.textContent = "Prüfung erfolgreich eingereicht.";
-  form.reset();
 });
+
 
 </script>
 </body>
