@@ -52,7 +52,7 @@
       font-weight: bold;
       cursor: pointer;
     }
-    button:hover { background: #4590f5; }
+    button:disabled { opacity: .6; cursor: wait; }
     #message { color: #ff8585; font-size: 13px; }
     footer { margin-top: 25px; color: #65758d; font-size: 11px; }
   </style>
@@ -69,7 +69,7 @@
     <form id="accessForm">
       <input id="password" type="password"
         placeholder="Zugangspasswort" required>
-      <button type="submit">Prüfung öffnen</button>
+      <button id="submitButton" type="submit">Prüfung öffnen</button>
     </form>
 
     <div id="message"></div>
@@ -79,9 +79,22 @@
   <script>
     document.getElementById("accessForm").addEventListener("submit", function(e) {
       e.preventDefault();
-      document.getElementById("message").textContent =
-        "Der sichere Passwortzugang wird gerade eingerichtet.";
+
+      const password = document.getElementById("password").value;
+      const message = document.getElementById("message");
+
+      // Vorläufiger Übergang zur Prüfung.
+      // Das Passwort wird weiterhin erst beim Absenden
+      // der Prüfung durch Supabase serverseitig kontrolliert.
+      if (!password.trim()) {
+        message.textContent = "Bitte gib das Zugangspasswort ein.";
+        return;
+      }
+
+      sessionStorage.setItem("examAccessPassword", password);
+      window.location.href = "test.html";
     });
   </script>
 </body>
 </html>
+
