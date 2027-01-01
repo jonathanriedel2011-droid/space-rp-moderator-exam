@@ -53,7 +53,7 @@
       cursor: pointer;
     }
     button:disabled { opacity: .6; cursor: wait; }
-    #message { color: #ff8585; font-size: 13px; }
+    #message { color: #ff8585; font-size: 13px; margin-top: 12px; }
     footer { margin-top: 25px; color: #65758d; font-size: 11px; }
   </style>
 </head>
@@ -76,25 +76,49 @@
     <footer>SPACE RP · STAFF DEPARTMENT</footer>
   </main>
 
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="supabase.js"></script>
+
   <script>
-    document.getElementById("accessForm").addEventListener("submit", function(e) {
+    const form = document.getElementById("accessForm");
+    const button = document.getElementById("submitButton");
+    const message = document.getElementById("message");
+
+    form.addEventListener("submit", async (e) => {
       e.preventDefault();
 
-      const password = document.getElementById("password").value;
-      const message = document.getElementById("message");
+      button.disabled = true;
+      message.textContent = "Zugang wird überprüft...";
+      message.style.color = "#9eacc2";
 
-      // Vorläufiger Übergang zur Prüfung.
-      // Das Passwort wird weiterhin erst beim Absenden
-      // der Prüfung durch Supabase serverseitig kontrolliert.
-      if (!password.trim()) {
-        message.textContent = "Bitte gib das Zugangspasswort ein.";
-        return;
+      try {
+        const { data, error } =
+          await supabaseClient.functions.invoke("einreichung", {
+            body: {
+              action: "verify",
+              accessPassword: document.getElementById("password").value
+            }
+          });
+
+        if (error || !data?.success) {
+          throw new Error("Zugang verweigert.");
+        }
+
+        sessionStorage.setItem(
+          "examAccessPassword",
+          document.getElementById("password").value
+        );
+
+        window.location.href = "test.html";
+
+      } catch (error) {
+        message.textContent = "Falsches Passwort oder Verbindungsfehler.";
+        message.style.color = "#ff8585";
+        button.disabled = false;
       }
-
-      sessionStorage.setItem("examAccessPassword", password);
-      window.location.href = "test.html";
     });
   </script>
 </body>
 </html>
+
 
