@@ -2,179 +2,74 @@
 <!DOCTYPE html>
 <html lang="de">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Space RP | Admin Dashboard</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Space RP | Staff Dashboard</title>
 
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="supabase.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="supabase.js"></script>
 
-  <style>
-    * { box-sizing: border-box; }
-
-    body {
-      margin: 0;
-      background: #080d18;
-      color: #edf2ff;
-      font-family: Arial, sans-serif;
-    }
-
-    header {
-      padding: 22px 6%;
-      background: #101a2d;
-      border-bottom: 1px solid #263650;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 15px;
-      flex-wrap: wrap;
-    }
-
-    h1 { margin: 0; font-size: 23px; }
-    h2 { margin-top: 0; }
-
-    .muted { color: #9eacc2; }
-
-    main {
-      width: min(1100px, 92%);
-      margin: 35px auto;
-    }
-
-    .panel {
-      background: #111c30;
-      border: 1px solid #263650;
-      border-radius: 12px;
-      padding: 24px;
-      margin-bottom: 22px;
-    }
-
-    input, textarea, select {
-      width: 100%;
-      padding: 13px;
-      margin: 8px 0 15px;
-      background: #080f1e;
-      color: white;
-      border: 1px solid #344765;
-      border-radius: 7px;
-      font: inherit;
-    }
-
-    textarea {
-      min-height: 110px;
-      resize: vertical;
-    }
-
-    button {
-      background: #2764c5;
-      color: white;
-      border: 0;
-      padding: 12px 18px;
-      border-radius: 7px;
-      cursor: pointer;
-      font-weight: bold;
-    }
-
-    button:hover { background: #3479e5; }
-    button:disabled { opacity: .5; cursor: not-allowed; }
-
-    .secondary { background: #263650; }
-    .danger { background: #9c343d; }
-
-    .hidden { display: none; }
-
-    .submission {
-      padding: 18px;
-      margin: 12px 0;
-      border: 1px solid #344765;
-      border-radius: 9px;
-      background: #0c1526;
-    }
-
-    .submission h3 { margin-top: 0; }
-
-    .answer {
-      background: #17243a;
-      padding: 14px;
-      border-radius: 7px;
-      margin: 10px 0;
-      white-space: pre-wrap;
-      overflow-wrap: anywhere;
-    }
-
-    .answer strong {
-      display: block;
-      color: #8eb9ff;
-      margin-bottom: 7px;
-    }
-
-    .status {
-      display: inline-block;
-      padding: 5px 9px;
-      border-radius: 5px;
-      background: #263650;
-      font-size: 13px;
-      margin-bottom: 12px;
-    }
-
-    #message {
-      margin-top: 14px;
-      color: #ffb6b6;
-      overflow-wrap: anywhere;
-    }
-
-    .topline {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 12px;
-      flex-wrap: wrap;
-    }
-
-    @media (max-width: 600px) {
-      .panel { padding: 17px; }
-      header { padding: 18px 4%; }
-    }
-  </style>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#080d18;color:#edf2ff;font-family:Arial,sans-serif}
+header{background:#101a2d;padding:22px 6%;border-bottom:1px solid #263650;display:flex;justify-content:space-between;align-items:center}
+main{width:min(1100px,92%);margin:35px auto}
+.panel,.submission{background:#111c30;border:1px solid #263650;border-radius:12px;padding:22px;margin-bottom:20px}
+h1{font-size:22px;margin:0}
+h2{margin-top:0}
+p{color:#aab8ce}
+input,textarea,select{width:100%;padding:13px;margin:8px 0 15px;background:#080f1e;color:white;border:1px solid #344765;border-radius:7px;font:inherit}
+textarea{min-height:100px}
+button{background:#2764c5;color:white;border:0;padding:12px 18px;border-radius:7px;cursor:pointer;font-weight:bold}
+button:hover{background:#3479e5}
+button:disabled{opacity:.5}
+.secondary{background:#263650}
+.hidden{display:none}
+.answer{background:#17243a;padding:14px;border-radius:7px;margin:10px 0;white-space:pre-wrap;overflow-wrap:anywhere}
+.answer strong{display:block;color:#8eb9ff;margin-bottom:7px}
+.status{display:inline-block;background:#263650;padding:6px 10px;border-radius:5px;margin-bottom:12px}
+.message{padding:12px;border-radius:7px;background:#202d43;color:#fff;white-space:pre-wrap;overflow-wrap:anywhere}
+.topline{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+</style>
 </head>
 
 <body>
-
 <header>
-  <h1>SPACE RP | STAFF PANEL</h1>
-  <button id="logoutBtn" class="secondary hidden">Abmelden</button>
+<h1>SPACE RP | STAFF PANEL</h1>
+<button id="logoutBtn" class="secondary hidden">Abmelden</button>
 </header>
 
 <main>
 
-  <section id="loginPanel" class="panel">
-    <h2>Admin Anmeldung</h2>
-    <p class="muted">Melde dich mit deinem Staff-Account an.</p>
+<section id="loginPanel" class="panel">
+<h2>Staff Anmeldung</h2>
+<p>Melde dich mit deinem Staff-Account an.</p>
 
-    <form id="loginForm">
-      <label for="email">E-Mail</label>
-      <input id="email" type="email" required autocomplete="username">
+<form id="loginForm">
+<label>E-Mail</label>
+<input id="email" type="email" required autocomplete="username">
 
-      <label for="password">Passwort</label>
-      <input id="password" type="password" required autocomplete="current-password">
+<label>Passwort</label>
+<input id="password" type="password" required autocomplete="current-password">
 
-      <button type="submit" id="loginBtn">Anmelden</button>
-    </form>
+<button id="loginBtn" type="submit">Anmelden</button>
+</form>
 
-    <p id="loginMessage"></p>
-  </section>
+<div id="loginMessage" class="message hidden"></div>
+</section>
 
-  <section id="dashboard" class="hidden">
-    <div class="panel topline">
-      <div>
-        <h2>Prüfungsübersicht</h2>
-        <p class="muted">Eingereichte Moderatorentests verwalten.</p>
-      </div>
-      <button id="refreshBtn" class="secondary">Aktualisieren</button>
-    </div>
+<section id="dashboard" class="hidden">
+<div class="panel topline">
+<div>
+<h2>Prüfungsübersicht</h2>
+<p>Moderatorentests und Bewertungen verwalten.</p>
+</div>
+<button id="refreshBtn" class="secondary">Aktualisieren</button>
+</div>
 
-    <div id="submissions"></div>
-    <p id="dashboardMessage" class="muted"></p>
-  </section>
+<div id="submissions"></div>
+<div id="dashboardMessage" class="message"></div>
+</section>
 
 </main>
 
@@ -188,193 +83,194 @@ const submissions = document.getElementById("submissions");
 
 let currentUser = null;
 
-function showLogin() {
+function showMessage(element,text){
+  element.textContent=text;
+  element.classList.remove("hidden");
+}
+
+function showLogin(){
   loginPanel.classList.remove("hidden");
   dashboard.classList.add("hidden");
   logoutBtn.classList.add("hidden");
 }
 
-function showDashboard() {
+function showDashboard(){
   loginPanel.classList.add("hidden");
   dashboard.classList.remove("hidden");
   logoutBtn.classList.remove("hidden");
 }
 
-async function checkAdmin() {
-  const { data: { user }, error } =
+async function checkAdmin(){
+  const {data:{user},error:userError} =
     await supabaseClient.auth.getUser();
 
-  if (error || !user) {
+  if(userError || !user){
     showLogin();
     return;
   }
 
-  const { data, error: roleError } = await supabaseClient
+  currentUser=user;
+
+  const {data, error} = await supabaseClient
     .from("staff_roles")
     .select("role")
-    .eq("user_id", user.id)
+    .eq("user_id",user.id)
     .maybeSingle();
 
-  if (roleError || !data || data.role !== "admin") {
-    await supabaseClient.auth.signOut();
-    showLogin();
-    loginMessage.textContent = "Du hast keine Admin-Berechtigung.";
+  if(error){
+    showMessage(loginMessage,
+      "Fehler beim Prüfen der Admin-Rolle:\n"+error.message);
     return;
   }
 
-  currentUser = user;
+  if(!data || data.role!=="admin"){
+    showMessage(loginMessage,
+      "Kein Admin-Zugriff gefunden.\n"+
+      "Die Anmeldung war erfolgreich, aber die Rolle fehlt.");
+    return;
+  }
+
   showDashboard();
   await loadSubmissions();
 }
 
-document.getElementById("loginForm")
-.addEventListener("submit", async (event) => {
-  event.preventDefault();
+document.getElementById("loginForm").addEventListener("submit",async e=>{
+  e.preventDefault();
 
-  const button = document.getElementById("loginBtn");
-  button.disabled = true;
-  loginMessage.textContent = "Anmeldung läuft ...";
+  const button=document.getElementById("loginBtn");
+  button.disabled=true;
+  loginMessage.classList.add("hidden");
 
-  const email = document.getElementById("email").value.trim();
-  const password = document.getElementById("password").value;
+  try{
+    const email=document.getElementById("email").value.trim();
+    const password=document.getElementById("password").value;
 
-  try {
-    const { error } = await supabaseClient.auth.signInWithPassword({
+    const {error}=await supabaseClient.auth.signInWithPassword({
       email,
       password
     });
 
-    if (error) throw error;
+    if(error) throw error;
 
-    loginMessage.textContent = "";
     await checkAdmin();
 
-  } catch (error) {
-    loginMessage.textContent = "Anmeldung fehlgeschlagen: " + error.message;
-  } finally {
-    button.disabled = false;
+  }catch(error){
+    showMessage(loginMessage,
+      "Anmeldung fehlgeschlagen:\n"+error.message);
+  }finally{
+    button.disabled=false;
   }
 });
 
-async function loadSubmissions() {
-  submissions.innerHTML = "";
-  dashboardMessage.textContent = "Einreichungen werden geladen ...";
+async function loadSubmissions(){
+  submissions.innerHTML="";
+  dashboardMessage.textContent="Lade Einreichungen ...";
 
-  const { data, error } = await supabaseClient
+  const {data,error}=await supabaseClient
     .from("exam_submissions")
     .select("*")
-    .order("created_at", { ascending: false });
+    .order("created_at",{ascending:false});
 
-  if (error) {
-    dashboardMessage.textContent = "Fehler beim Laden: " + error.message;
+  if(error){
+    dashboardMessage.textContent=
+      "Fehler beim Laden: "+error.message;
     return;
   }
 
-  if (!data || data.length === 0) {
-    dashboardMessage.textContent = "Noch keine Einreichungen vorhanden.";
+  if(!data || data.length===0){
+    dashboardMessage.textContent="Noch keine Einreichungen vorhanden.";
     return;
   }
 
-  dashboardMessage.textContent =
-    data.length + " Einreichung(en) gefunden.";
+  dashboardMessage.textContent=data.length+" Einreichung(en) gefunden.";
 
-  data.forEach((exam) => {
-    const card = document.createElement("article");
-    card.className = "submission";
+  data.forEach(exam=>{
+    const card=document.createElement("article");
+    card.className="submission";
 
-    const title = document.createElement("h3");
-    title.textContent = exam.roblox_name + " | " + exam.discord_name;
+    const title=document.createElement("h3");
+    title.textContent=exam.roblox_name+" | "+exam.discord_name;
 
-    const status = document.createElement("span");
-    status.className = "status";
-    status.textContent = exam.status;
+    const status=document.createElement("span");
+    status.className="status";
+    status.textContent=exam.status;
 
-    const date = document.createElement("p");
-    date.className = "muted";
-    date.textContent = "Eingereicht: " +
+    const date=document.createElement("p");
+    date.textContent="Eingereicht: "+
       new Date(exam.created_at).toLocaleString("de-DE");
 
-    const answersTitle = document.createElement("h4");
-    answersTitle.textContent = "Antworten";
+    const answerTitle=document.createElement("h3");
+    answerTitle.textContent="Antworten";
 
-    const answersContainer = document.createElement("div");
+    const answerContainer=document.createElement("div");
 
-    const answers = exam.answers || {};
+    Object.entries(exam.answers||{}).forEach(([question,answer])=>{
+      const box=document.createElement("div");
+      box.className="answer";
 
-    Object.entries(answers).forEach(([question, answer]) => {
-      const answerBox = document.createElement("div");
-      answerBox.className = "answer";
+      const label=document.createElement("strong");
+      label.textContent=question;
 
-      const questionLabel = document.createElement("strong");
-      questionLabel.textContent = question;
+      const value=document.createElement("span");
+      value.textContent=String(answer);
 
-      const answerText = document.createElement("span");
-      answerText.textContent = String(answer);
-
-      answerBox.append(questionLabel, answerText);
-      answersContainer.appendChild(answerBox);
+      box.append(label,value);
+      answerContainer.appendChild(box);
     });
 
-    const statusLabel = document.createElement("label");
-    statusLabel.textContent = "Prüfungsergebnis";
+    const statusLabel=document.createElement("label");
+    statusLabel.textContent="Prüfungsergebnis";
 
-    const statusSelect = document.createElement("select");
+    const statusSelect=document.createElement("select");
 
-    ["Ausstehend", "Bestanden", "Nicht bestanden"].forEach(value => {
-      const option = document.createElement("option");
-      option.value = value;
-      option.textContent = value;
+    ["Ausstehend","Bestanden","Nicht bestanden"].forEach(value=>{
+      const option=document.createElement("option");
+      option.value=value;
+      option.textContent=value;
       statusSelect.appendChild(option);
     });
 
-    statusSelect.value = exam.status;
+    statusSelect.value=exam.status;
 
-    const feedbackLabel = document.createElement("label");
-    feedbackLabel.textContent = "Admin-Feedback";
+    const feedbackLabel=document.createElement("label");
+    feedbackLabel.textContent="Admin-Feedback";
 
-    const feedback = document.createElement("textarea");
-    feedback.value = exam.admin_feedback || "";
-    feedback.placeholder = "Feedback zur Prüfung ...";
+    const feedback=document.createElement("textarea");
+    feedback.value=exam.admin_feedback||"";
+    feedback.placeholder="Feedback schreiben ...";
 
-    const saveButton = document.createElement("button");
-    saveButton.textContent = "Änderungen speichern";
+    const saveButton=document.createElement("button");
+    saveButton.textContent="Änderungen speichern";
 
-    saveButton.addEventListener("click", async () => {
-      saveButton.disabled = true;
-      saveButton.textContent = "Speichert ...";
+    saveButton.addEventListener("click",async()=>{
+      saveButton.disabled=true;
+      saveButton.textContent="Speichert ...";
 
-      try {
-        const { error } = await supabaseClient
+      try{
+        const {error}=await supabaseClient
           .from("exam_submissions")
           .update({
-            status: statusSelect.value,
-            admin_feedback: feedback.value,
-            reviewer_id: currentUser.id
+            status:statusSelect.value,
+            admin_feedback:feedback.value,
+            reviewer_id:currentUser.id
           })
-          .eq("id", exam.id);
+          .eq("id",exam.id);
 
-        if (error) throw error;
+        if(error) throw error;
 
-        saveButton.textContent = "Gespeichert";
-        status.textContent = statusSelect.value;
-      } catch (error) {
-        saveButton.textContent = "Fehler: " + error.message;
-      } finally {
-        saveButton.disabled = false;
+        status.textContent=statusSelect.value;
+        saveButton.textContent="Gespeichert";
+
+      }catch(error){
+        saveButton.textContent="Fehler: "+error.message;
+      }finally{
+        saveButton.disabled=false;
       }
     });
 
     card.append(
-      title,
-      status,
-      date,
-      answersTitle,
-      answersContainer,
-      statusLabel,
-      statusSelect,
-      feedbackLabel,
-      feedback,
-      saveButton
+      title,status,date,answerTitle,answerContainer,
+      statusLabel,statusSelect,feedbackLabel,feedback,saveButton
     );
 
     submissions.appendChild(card);
@@ -382,15 +278,23 @@ async function loadSubmissions() {
 }
 
 document.getElementById("refreshBtn")
-.addEventListener("click", loadSubmissions);
+.addEventListener("click",loadSubmissions);
 
-logoutBtn.addEventListener("click", async () => {
+logoutBtn.addEventListener("click",async()=>{
   await supabaseClient.auth.signOut();
-  currentUser = null;
+  currentUser=null;
   showLogin();
 });
 
-checkAdmin();
+(async()=>{
+  try{
+    await checkAdmin();
+  }catch(error){
+    showLogin();
+    showMessage(loginMessage,
+      "Systemfehler:\n"+error.message);
+  }
+})();
 </script>
 
 </body>
