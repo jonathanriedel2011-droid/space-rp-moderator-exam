@@ -1,0 +1,182 @@
+
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Space RP | Staff Dashboard</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#070b16;color:white;font-family:Arial,sans-serif}
+header{padding:24px 7%;background:#101a2d;border-bottom:1px solid #263957}
+.logo{color:#69aaff;font-weight:bold;letter-spacing:4px}
+main{max-width:1100px;margin:35px auto;padding:20px}
+.panel,.submission{background:#101a2d;border:1px solid #263957;border-radius:12px;padding:22px;margin:18px 0}
+input,textarea,select{width:100%;padding:12px;margin:8px 0 15px;background:#080f1e;color:white;border:1px solid #344763;border-radius:7px}
+textarea{min-height:100px}
+button{padding:11px 18px;border:0;border-radius:7px;background:#2879e8;color:white;font-weight:bold;cursor:pointer;margin:4px}
+button:hover{background:#4590f5}
+.secondary{background:#344763}
+.answer{padding:12px 0;border-bottom:1px solid #263957}
+.muted{color:#9eacc2}
+.hidden{display:none}
+</style>
+</head>
+<body>
+<header><div class="logo">SPACE RP · STAFF DEPARTMENT</div></header>
+<main>
+<h1>Moderatorprüfung Dashboard</h1>
+<p class="muted">Interner Bereich der Staff-Leitung.</p>
+
+<section class="panel" id="login">
+<h2>Staff Login</h2>
+<label>E-Mail</label>
+<input id="email" type="email" placeholder="Staff-E-Mail">
+<label>Passwort</label>
+<input id="password" type="password" placeholder="Passwort">
+<button id="loginButton">Anmelden</button>
+<p id="loginStatus" class="muted"></p>
+</section>
+
+<section id="dashboard" class="hidden">
+<div class="panel">
+<h2>Eingereichte Prüfungen</h2>
+<button id="refreshButton">Aktualisieren</button>
+<button id="logoutButton" class="secondary">Abmelden</button>
+<p id="loadStatus" class="muted"></p>
+</div>
+<div id="submissions"></div>
+</section>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="supabase.js"></script>
+<script>
+const login = document.getElementById("login");
+const dashboard = document.getElementById("dashboard");
+const loginStatus = document.getElementById("loginStatus");
+
+document.getElementById("loginButton").onclick = async () => {
+  loginStatus.textContent = "Anmeldung läuft...";
+  const {error} = await supabaseClient.auth.signInWithPassword({
+    email: document.getElementById("email").value,
+    password: document.getElementById("password").value
+  });
+
+  if(error){
+    loginStatus.textContent = "Anmeldung fehlgeschlagen.";
+    return;
+  }
+  await showDashboard();
+};
+
+async function showDashboard(){
+  const {data:{user}} = await supabaseClient.auth.getUser();
+  if(!user) return;
+
+  const {data:role} = await supabaseClient
+    .from("staff_roles")
+    .select("role")
+    .eq("user_id",user.id)
+    .maybeSingle();
+
+  if(!role || role.role !== "admin"){
+    await supabaseClient.auth.signOut();
+    loginStatus.textContent = "Kein Admin-Zugriff.";
+    return;
+  }
+
+  login.classList.add("hidden");
+  dashboard.classList.remove("hidden");
+  await loadSubmissions();
+}
+
+async function loadSubmissions(){
+  const target = document.getElementById("submissions");
+  const status = document.getElementById("loadStatus");
+  status.textContent = "Prüfungen werden geladen...";
+  target.innerHTML = "";
+
+  const {data,error} = await supabaseClient
+    .from("exam_submissions")
+    .select("*")
+    .order("created_at",{ascending:false});
+
+  if(error){
+    status.textContent = "Fehler beim Laden der Prüfungen.";
+    return;
+  }
+
+  status.textContent = data.length + " Prüfung(en) gefunden.";
+
+  data.forEach(item => {
+    const card = document.createElement("section");
+    card.className = "submission";
+
+    const title = document.createElement("h3");
+    title.textContent = item.roblox_name + " · " + item.discord_name;
+    card.appendChild(title);
+
+    const date = document.createElement("p");
+    date.className = "muted";
+    date.textContent = new Date(item.created_at).toLocaleString("de-DE");
+    card.appendChild(date);
+
+    Object.entries(item.answers || {}).forEach(([key,value]) => {
+      const answer = document.createElement("div");
+      answer.className = "answer";
+      const heading = document.createElement("strong");
+      heading.textContent = "Frage " + key.replace("answer_","");
+      const content = document.createElement("p");
+      content.textContent = value;
+      answer.append(heading,content);
+      card.appendChild(answer);
+    });
+
+    const select = document.createElement("select");
+    ["Ausstehend","Bestanden","Nicht bestanden"].forEach(value => {
+      const option = document.createElement("option");
+      option.value = value;
+      option.textContent = value;
+      option.selected = item.status === value;
+      select.appendChild(option);
+    });
+
+    const feedback = document.createElement("textarea");
+    feedback.placeholder = "Feedback zur Prüfung...";
+    feedback.value = item.admin_feedback || "";
+
+    const save = document.createElement("button");
+    save.textContent = "Bewertung speichern";
+    save.onclick = async () => {
+      save.disabled = true;
+      const {error} = await supabaseClient
+        .from("exam_submissions")
+        .update({
+          status:select.value,
+          admin_feedback:feedback.value
+        })
+        .eq("id",item.id);
+
+      save.disabled = false;
+      alert(error ? "Speichern fehlgeschlagen." : "Bewertung gespeichert.");
+    };
+
+    card.append(select,feedback,save);
+    target.appendChild(card);
+  });
+}
+
+document.getElementById("refreshButton").onclick = loadSubmissions;
+document.getElementById("logoutButton").onclick = async () => {
+  await supabaseClient.auth.signOut();
+  dashboard.classList.add("hidden");
+  login.classList.remove("hidden");
+};
+
+supabaseClient.auth.getSession().then(({data}) => {
+  if(data.session) showDashboard();
+});
+</script>
+</body>
+</html>
